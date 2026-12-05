@@ -1,4 +1,5 @@
 import Pets from './Pets';
+import Admin from './Admin';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -79,11 +80,5 @@ export function StaffHome() {
 }
 
 export function AdminHome() {
-  return (
-    <ComingSoon
-      title="Admin home"
-      subtitle="Platform admin"
-      items={['Pending approvals', 'Suspend users']}
-    />
-  );
+  return <Admin />;
 }
