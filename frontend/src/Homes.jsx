@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Pets from './Pets';
 import Profile from './Profile';
+import Clinic from './Clinic';
 import Admin from './Admin';
 
 function ComingSoon({ title, subtitle, items }) {
@@ -50,13 +51,28 @@ export function OwnerHome({ user, profile }) {
   );
 }
 
-export function VetHome({ profile }) {
+export function VetHome({ user, profile }) {
+  const [tab, setTab] = useState('clinic');
   return (
-    <ComingSoon
-      title={profile.business_name || 'Your clinic'}
-      subtitle="Vet home"
-      items={['Emergency alerts', 'Booking requests', 'My working hours', 'Visit notes and prescriptions']}
-    />
+    <>
+      <h2>{profile.business_name || 'Your clinic'}</h2>
+      <div className="tabs">
+        <button type="button" className={tab === 'clinic' ? 'active' : ''} onClick={() => setTab('clinic')}>
+          My clinic
+        </button>
+        <button type="button" className={tab === 'soon' ? 'active' : ''} onClick={() => setTab('soon')}>
+          Coming soon
+        </button>
+      </div>
+      {tab === 'clinic' ? (
+        <Clinic user={user} />
+      ) : (
+        <ComingSoon
+          title="Planned features"
+          items={['Emergency alerts', 'Booking requests', 'My working hours', 'Visit notes and prescriptions']}
+        />
+      )}
+    </>
   );
 }
 
