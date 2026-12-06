@@ -18,3 +18,9 @@ button.secondary { background: #fff; color: #2f6fed; border: 1px solid #2f6fed; 
 .role-card.selected { border-color: #2f6fed; background: #eef3ff; }
 .role-icon { font-size: 28px; }
 .role-card small { color: #6b6f76; }
+
+.check { display: flex; gap: 10px; align-items: flex-start; }
+.check input { width: auto; margin-top: 4px; }
+.tabs { display: flex; gap: 8px; margin: 12px 0; }
+.tabs button { background: #fff; color: #2f6fed; border: 1px solid #2f6fed; }
+.tabs button.active { background: #2f6fed; color: #fff; }

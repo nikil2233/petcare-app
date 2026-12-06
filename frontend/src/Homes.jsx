@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import Pets from './Pets';
+import Profile from './Profile';
 import Admin from './Admin';
 
 function ComingSoon({ title, subtitle, items }) {
@@ -31,10 +33,19 @@ export function Waiting({ profile }) {
 }
 
 export function OwnerHome({ user, profile }) {
+  const [tab, setTab] = useState('pets');
   return (
     <>
       <h2>Welcome, {profile.full_name || 'friend'}</h2>
-      <Pets user={user} />
+      <div className="tabs">
+        <button type="button" className={tab === 'pets' ? 'active' : ''} onClick={() => setTab('pets')}>
+          My pets
+        </button>
+        <button type="button" className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
+          My profile
+        </button>
+      </div>
+      {tab === 'pets' ? <Pets user={user} /> : <Profile user={user} />}
     </>
   );
 }
