@@ -3,6 +3,9 @@ import Pets from './Pets';
 import Profile from './Profile';
 import Clinic from './Clinic';
 import Admin from './Admin';
+import FindVet from './FindVet';
+import EmergencyCard from './Emergency';
+import EmergencyInbox from './EmergencyInbox';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -33,30 +36,87 @@ export function Waiting({ profile }) {
   );
 }
 
-export function OwnerHome({ user, profile }) {
-  const [tab, setTab] = useState('pets');
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+const OWNER_PAGES = {
+  vets: { title: 'Find a vet', text: 'Browse approved vets near you and book an appointment.' },
+  boarding: { title: 'Boarding', text: 'Find a shelter and board your pet while you are away.' },
+  bookings: { title: 'My bookings', text: 'See your upcoming and past appointments and boarding stays.' },
+  shop: { title: 'Shop', text: 'Order pet food and medicine.' },
+  messages: { title: 'Messages', text: 'Chat with a vet or shelter you have booked with.' },
+  notifications: { title: 'Notifications', text: 'Updates about your bookings and emergencies will appear here.' },
+};
+
+const HOME_TILES = [
+  { id: 'vets', title: 'Find a vet', text: 'Book an appointment with an approved vet.' },
+  { id: 'boarding', title: 'Boarding', text: 'Leave your pet with a trusted shelter.' },
+  { id: 'bookings', title: 'My bookings', text: 'Check your upcoming and past visits.' },
+  { id: 'shop', title: 'Shop', text: 'Food and medicine for your pet.' },
+];
+
+function ComingSoonPage({ title, text }) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <div className="empty">
+        <p>{text}</p>
+        <span className="soon">Coming soon</span>
+      </div>
+    </section>
+  );
+}
+
+export function OwnerHome({ user, profile, page, go }) {
+  const [complete, setComplete] = useState(Boolean(profile.address_line && profile.city));
+  const firstName = (profile.full_name || '').trim().split(' ')[0] || 'there';
+
+  if (page === 'pets') return <Pets user={user} />;
+  if (page === 'profile') return <Profile user={user} onSaved={setComplete} />;
+  if (page === 'vets') return <FindVet user={user} />;
+  if (OWNER_PAGES[page]) return <ComingSoonPage {...OWNER_PAGES[page]} />;
+
   return (
     <>
-      <h2>Welcome, {profile.full_name || 'friend'}</h2>
-      <div className="tabs">
-        <button type="button" className={tab === 'pets' ? 'active' : ''} onClick={() => setTab('pets')}>
-          My pets
-        </button>
-        <button type="button" className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
-          My profile
-        </button>
+      <div className="greeting">
+        <h1>{greeting()}, {firstName}</h1>
+        <p className="muted">Your pets, vets and bookings in one place.</p>
       </div>
-      {tab === 'pets' ? <Pets user={user} /> : <Profile user={user} />}
+      <EmergencyCard user={user} />
+      {!complete && (
+        <div className="banner">
+          <p>Add your address and city to book normal appointments. Emergencies never need this.</p>
+          <button type="button" className="secondary small" onClick={() => go('profile')}>
+            Complete profile
+          </button>
+        </div>
+      )}
+      <h2>What do you need?</h2>
+      <div className="tile-grid">
+        {HOME_TILES.map((tile) => (
+          <button type="button" key={tile.id} className="tile" onClick={() => go(tile.id)}>
+            <strong>{tile.title}</strong>
+            <span>{tile.text}</span>
+          </button>
+        ))}
+      </div>
     </>
   );
 }
 
 export function VetHome({ user, profile }) {
-  const [tab, setTab] = useState('clinic');
+  const [tab, setTab] = useState('alerts');
   return (
     <>
       <h2>{profile.business_name || 'Your clinic'}</h2>
       <div className="tabs">
+        <button type="button" className={tab === 'alerts' ? 'active' : ''} onClick={() => setTab('alerts')}>
+          Emergency alerts
+        </button>
         <button type="button" className={tab === 'clinic' ? 'active' : ''} onClick={() => setTab('clinic')}>
           My clinic
         </button>
@@ -64,12 +124,12 @@ export function VetHome({ user, profile }) {
           Coming soon
         </button>
       </div>
-      {tab === 'clinic' ? (
-        <Clinic user={user} />
-      ) : (
+      {tab === 'alerts' && <EmergencyInbox />}
+      {tab === 'clinic' && <Clinic user={user} />}
+      {tab === 'soon' && (
         <ComingSoon
           title="Planned features"
-          items={['Emergency alerts', 'Booking requests', 'My working hours', 'Visit notes and prescriptions']}
+          items={['Booking requests', 'My working hours', 'Visit notes and prescriptions']}
         />
       )}
     </>

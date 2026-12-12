@@ -7,7 +7,7 @@ const TEXT_FIELDS = [
 ];
 const ALL_FIELDS = [...TEXT_FIELDS, 'home_lat', 'home_lng', 'emergency_consent'];
 
-export default function Profile({ user }) {
+export default function Profile({ user, onSaved }) {
   const [form, setForm] = useState(null);
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState(false);
@@ -86,7 +86,10 @@ export default function Profile({ user }) {
 
     const { error } = await supabase.from('profiles').update(update).eq('id', user.id);
     if (error) setMessage(error.message);
-    else setSaved(true);
+    else {
+      setSaved(true);
+      if (onSaved) onSaved(Boolean(form.address_line.trim() && form.city.trim()));
+    }
     setSaving(false);
   }
 
