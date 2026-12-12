@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabase';
+import VetMap from './VetMap';
 
 const TEXT_FIELDS = ['name', 'description', 'address_line', 'city', 'district', 'phone'];
-const ALL_FIELDS = [...TEXT_FIELDS, 'lat', 'lng', 'accepts_emergency'];
+const ALL_FIELDS = [...TEXT_FIELDS, 'lat', 'lng', 'accepts_emergency', 'treats_strays'];
 
 export default function Clinic({ user }) {
   const [form, setForm] = useState(null);
@@ -27,9 +28,23 @@ export default function Clinic({ user }) {
           lat: data.lat,
           lng: data.lng,
           accepts_emergency: data.accepts_emergency,
+          treats_strays: data.treats_strays,
         });
       });
   }, [user.id]);
+
+  // The pin shown on the map (kept stable so the map does not jump while typing).
+  const pinLat = form ? form.lat : null;
+  const pinLng = form ? form.lng : null;
+  const pinName = form ? form.name : '';
+  const pinCity = form ? form.city : '';
+  const pinEmergency = form ? form.accepts_emergency : false;
+  const clinicPin = useMemo(
+    () => (pinLat != null && pinLng != null
+      ? [{ id: 'mine', name: pinName || 'Your clinic', city: pinCity, lat: pinLat, lng: pinLng, accepts_emergency: pinEmergency }]
+      : []),
+    [pinLat, pinLng, pinName, pinCity, pinEmergency],
+  );
 
   if (!form) return <p className={message ? 'error' : ''}>{message || 'Loading clinic...'}</p>;
 
@@ -72,6 +87,7 @@ export default function Clinic({ user }) {
     update.lat = form.lat;
     update.lng = form.lng;
     update.accepts_emergency = form.accepts_emergency;
+    update.treats_strays = form.treats_strays;
 
     const { error } = await supabase.from('clinics').update(update).eq('owner_id', user.id);
     if (error) setMessage(error.message);
@@ -103,11 +119,20 @@ export default function Clinic({ user }) {
       <button type="button" className="secondary" onClick={findLocation}>
         Use my current location (stand inside the clinic)
       </button>
-      {hasLocation && (
-        <p className="muted">
-          Location set: {form.lat}, {form.lng} (press Save clinic to keep it)
-        </p>
-      )}
+      <p className="muted">
+        {hasLocation
+          ? 'Location set. Press Save clinic to keep it. Not exact? Tap the map on your clinic.'
+          : 'Or tap the map exactly where your clinic is.'}
+      </p>
+      <VetMap
+        clinics={clinicPin}
+        me={null}
+        radiusKm={null}
+        onPick={(lat, lng) => {
+          setSaved(false);
+          setForm((f) => ({ ...f, lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) }));
+        }}
+      />
 
       <label className="check">
         <input
@@ -119,6 +144,18 @@ export default function Clinic({ user }) {
           }}
         />
         <span>We accept emergency cases.</span>
+      </label>
+
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={form.treats_strays}
+          onChange={(e) => {
+            setSaved(false);
+            setForm({ ...form, treats_strays: e.target.checked });
+          }}
+        />
+        <span>We treat stray animals that people bring in.</span>
       </label>
 
       <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save clinic'}</button>
