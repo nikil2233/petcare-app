@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import VetMap from './VetMap';
+import BookVet from './BookVet';
 
 // Straight-line distance in km between two points on Earth (haversine formula).
 function distanceKm(lat1, lng1, lat2, lng2) {
@@ -28,6 +29,9 @@ export default function FindVet({ user }) {
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState('');
   const [home, setHome] = useState(null); // saved home location of a logged-in owner
+  const [booking, setBooking] = useState(null); // the clinic being booked
+  const [booked, setBooked] = useState('');
+  const [favId, setFavId] = useState(null); // the owner's favourite clinic
 
   useEffect(() => {
     supabase
@@ -45,15 +49,23 @@ export default function FindVet({ user }) {
     if (!user) return;
     supabase
       .from('profiles')
-      .select('home_lat, home_lng')
+      .select('home_lat, home_lng, favorite_clinic_id')
       .eq('id', user.id)
       .single()
       .then(({ data }) => {
+        if (data) setFavId(data.favorite_clinic_id);
         if (data && data.home_lat != null && data.home_lng != null) {
           setHome({ lat: data.home_lat, lng: data.home_lng });
         }
       });
   }, [user]);
+
+  async function toggleFavorite(clinicId) {
+    const next = favId === clinicId ? null : clinicId;
+    const { error: err } = await supabase.rpc('set_favorite_clinic', { p_clinic_id: next });
+    if (err) setError(err.message);
+    else setFavId(next);
+  }
 
   function chooseMode(next) {
     setMode(next);
@@ -174,6 +186,8 @@ export default function FindVet({ user }) {
         </button>
       </div>
 
+      {booked && <p className="ok">Request sent to {booked}. You can follow it in My bookings.</p>}
+
       {loading && <p>Loading clinics...</p>}
       {error && <p className="error">{error}</p>}
 
@@ -213,6 +227,7 @@ export default function FindVet({ user }) {
             <article key={v.id} className="vet-card">
               <div className="vet-head">
                 <h3>{v.name}</h3>
+                {v.id === favId && <span className="badge-quiet">★ Your favourite</span>}
                 {v.accepts_emergency && <span className="badge-sos">Emergency</span>}
               </div>
               {v.km != null && <p className="vet-distance">{formatKm(v.km)} away</p>}
@@ -220,9 +235,19 @@ export default function FindVet({ user }) {
               {v.description && <p>{v.description}</p>}
               <div className="vet-actions">
                 {v.phone && <a className="vet-phone" href={'tel:' + v.phone}>{v.phone}</a>}
-                <button type="button" className="small" disabled title="Booking is coming soon">
-                  Book appointment
-                </button>
+                {user ? (
+                  <>
+                    <button type="button" className="small" onClick={() => { setBooked(''); setBooking(v); }}>
+                      Book appointment
+                    </button>
+                    <button type="button" className="secondary small" aria-pressed={v.id === favId}
+                      onClick={() => toggleFavorite(v.id)}>
+                      {v.id === favId ? 'Remove favourite' : '☆ Make favourite'}
+                    </button>
+                  </>
+                ) : (
+                  <span className="muted">Sign in to book</span>
+                )}
               </div>
             </article>
           );
@@ -233,6 +258,10 @@ export default function FindVet({ user }) {
           {unlocated} {unlocated === 1 ? 'clinic has' : 'clinics have'} not saved a location yet, so{' '}
           {unlocated === 1 ? 'it is' : 'they are'} listed but not on the map.
         </p>
+      )}
+      {booking && user && (
+        <BookVet clinic={booking} user={user} onClose={() => setBooking(null)}
+          onBooked={(name) => { setBooking(null); setBooked(name); }} />
       )}
     </section>
   );
