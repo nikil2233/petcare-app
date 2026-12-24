@@ -14,6 +14,8 @@ import ClinicOrders from './ClinicOrders';
 import ClinicAppointments from './ClinicAppointments';
 import MyBookings from './MyBookings';
 import ShelterBoarding from './ShelterBoarding';
+import Notifications from './Notifications';
+import Messages from './Messages';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -56,7 +58,6 @@ const OWNER_PAGES = {
   boarding: { title: 'Boarding', text: 'Find a shelter and board your pet while you are away.' },
   bookings: { title: 'My bookings', text: 'See your upcoming and past appointments and boarding stays.' },
   shop: { title: 'Shop', text: 'Order pet food and medicine.' },
-  messages: { title: 'Messages', text: 'Chat with a vet or shelter you have booked with.' },
   notifications: { title: 'Notifications', text: 'Updates about your bookings and emergencies will appear here.' },
 };
 
@@ -79,10 +80,12 @@ function ComingSoonPage({ title, text }) {
   );
 }
 
-export function OwnerHome({ user, profile, page, go }) {
+export function OwnerHome({ user, profile, page, go, onRead }) {
   const [complete, setComplete] = useState(Boolean(profile.address_line && profile.city));
   const firstName = (profile.full_name || '').trim().split(' ')[0] || 'there';
 
+  if (page === 'notifications') return <Notifications go={go} onRead={onRead} />;
+  if (page === 'messages') return <Messages user={user} onRead={onRead} />;
   if (page === 'pets') return <Pets user={user} />;
   if (page === 'profile') return <Profile user={user} onSaved={setComplete} />;
   if (page === 'vets') return <FindVet user={user} />;
@@ -119,8 +122,9 @@ export function OwnerHome({ user, profile, page, go }) {
   );
 }
 
-export function VetHome({ user, profile }) {
+export function VetHome({ user, profile, page, go, onRead }) {
   const [tab, setTab] = useState('alerts');
+  if (page === 'notifications') return <Notifications go={go} onRead={onRead} />;
   return (
     <>
       <h2>{profile.business_name || 'Your clinic'}</h2>
@@ -140,6 +144,9 @@ export function VetHome({ user, profile }) {
         <button type="button" className={tab === 'clinic' ? 'active' : ''} onClick={() => setTab('clinic')}>
           My clinic
         </button>
+        <button type="button" className={tab === 'messages' ? 'active' : ''} onClick={() => setTab('messages')}>
+          Messages
+        </button>
         <button type="button" className={tab === 'soon' ? 'active' : ''} onClick={() => setTab('soon')}>
           Coming soon
         </button>
@@ -149,6 +156,7 @@ export function VetHome({ user, profile }) {
       {tab === 'orders' && <ClinicOrders />}
       {tab === 'products' && <MyProducts user={user} />}
       {tab === 'clinic' && <Clinic user={user} />}
+      {tab === 'messages' && <Messages user={user} onRead={onRead} />}
       {tab === 'soon' && (
         <ComingSoon
           title="Planned features"
@@ -159,8 +167,9 @@ export function VetHome({ user, profile }) {
   );
 }
 
-export function ShelterHome({ user, profile }) {
+export function ShelterHome({ user, profile, page, go, onRead }) {
   const [tab, setTab] = useState('boarding');
+  if (page === 'notifications') return <Notifications go={go} onRead={onRead} />;
   return (
     <>
       <h2>{profile.business_name || 'Your shelter'}</h2>
@@ -171,12 +180,16 @@ export function ShelterHome({ user, profile }) {
         <button type="button" className={tab === 'shelter' ? 'active' : ''} onClick={() => setTab('shelter')}>
           My shelter
         </button>
+        <button type="button" className={tab === 'messages' ? 'active' : ''} onClick={() => setTab('messages')}>
+          Messages
+        </button>
         <button type="button" className={tab === 'soon' ? 'active' : ''} onClick={() => setTab('soon')}>
           Coming soon
         </button>
       </div>
       {tab === 'boarding' && <ShelterBoarding />}
       {tab === 'shelter' && <Shelter user={user} />}
+      {tab === 'messages' && <Messages user={user} onRead={onRead} />}
       {tab === 'soon' && (
         <ComingSoon
           title="Planned features"

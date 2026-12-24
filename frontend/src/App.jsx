@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './lib/supabase';
 import Auth from './Auth';
 import { GuestEmergency } from './Emergency';
@@ -29,7 +29,7 @@ const NAV = {
   ],
 };
 // Pages that are reached from the bell icon or the account menu instead of the bar.
-const EXTRA_PAGES = { owner: ['notifications', 'profile'] };
+const EXTRA_PAGES = { owner: ['notifications', 'profile'], vet: ['notifications'], shelter: ['notifications'] };
 
 function readPage() {
   return window.location.hash.replace(/^#\/?/, '') || 'home';
@@ -104,6 +104,7 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(readPage);
+  const [unread, setUnread] = useState({ notes: 0, chats: 0 });
   const userId = session?.user.id;
   const isGuest = Boolean(session?.user.is_anonymous);
 
@@ -143,6 +144,22 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // Count unread notifications and messages (checked every 15 seconds).
+  const refreshUnread = useCallback(async () => {
+    const [n, m] = await Promise.all([
+      supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
+      supabase.from('messages').select('id', { count: 'exact', head: true }).is('read_at', null),
+    ]);
+    setUnread({ notes: n.count || 0, chats: m.count || 0 });
+  }, []);
+  const signedInReal = Boolean(userId) && !isGuest && Boolean(profile);
+  useEffect(() => {
+    if (!signedInReal) return undefined;
+    refreshUnread();
+    const timer = setInterval(refreshUnread, 15000);
+    return () => clearInterval(timer);
+  }, [signedInReal, refreshUnread, page]);
+
   function go(id) {
     window.location.hash = '/' + id;
   }
@@ -156,7 +173,7 @@ export default function App() {
   const role = profile?.role;
   const approved = profile?.approval_status === 'approved';
   const nav = approved ? NAV[role] : undefined;
-  const allowedPages = nav ? [...nav.map((n) => n.id), ...(EXTRA_PAGES[role] || [])] : [];
+  const allowedPages = approved ? [...(nav ? nav.map((n) => n.id) : []), ...(EXTRA_PAGES[role] || [])] : [];
   const current = allowedPages.includes(page) ? page : 'home';
 
   let content;
@@ -166,7 +183,7 @@ export default function App() {
     content = <Waiting profile={profile} />;
   } else {
     const Home = HOMES[role];
-    content = <Home user={session.user} profile={profile} page={current} go={go} />;
+    content = <Home user={session.user} profile={profile} page={current} go={go} onRead={refreshUnread} />;
   }
 
   const initial = ((profile?.full_name || session.user.email || '?').trim()[0] || '?').toUpperCase();
@@ -177,10 +194,12 @@ export default function App() {
         <div className="topbar-inner">
           <div className="brand"><PawIcon /> PetCare</div>
           <div className="user">
-            {nav && (
-              <button type="button" className={'icon-btn' + (current === 'notifications' ? ' active' : '')}
-                aria-label="Notifications" onClick={() => go('notifications')}>
+            {approved && EXTRA_PAGES[role] && (
+              <button type="button" className={'icon-btn bell' + (current === 'notifications' ? ' active' : '')}
+                aria-label={unread.notes ? 'Notifications, ' + unread.notes + ' unread' : 'Notifications'}
+                onClick={() => go('notifications')}>
                 <BellIcon />
+                {unread.notes > 0 && <span className="badge">{unread.notes > 9 ? '9+' : unread.notes}</span>}
               </button>
             )}
             <UserMenu
@@ -197,6 +216,7 @@ export default function App() {
               <button key={item.id} type="button" className={current === item.id ? 'active' : ''}
                 aria-current={current === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
                 {item.label}
+                {item.id === 'messages' && unread.chats > 0 && <span className="badge">{unread.chats}</span>}
               </button>
             ))}
           </nav>
