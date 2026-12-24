@@ -1,0 +1,12 @@
+# Run the app in a container:   docker compose up --build   then open http://localhost:8080
+# Put your Supabase values in a file named .env next to this file (see .env.example).
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    ports:
+      - "8080:80"
+    restart: unless-stopped

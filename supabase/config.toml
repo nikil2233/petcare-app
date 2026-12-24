@@ -1,0 +1,23 @@
+# Settings for the local Supabase used by CI and for local development.
+# The real project lives on supabase.com; this file never contains secrets.
+project_id = "petcare"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
