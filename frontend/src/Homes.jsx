@@ -6,6 +6,13 @@ import Admin from './Admin';
 import FindVet from './FindVet';
 import EmergencyCard from './Emergency';
 import EmergencyInbox from './EmergencyInbox';
+import Boarding from './Boarding';
+import Shelter from './Shelter';
+import Shop from './Shop';
+import MyProducts from './MyProducts';
+import ClinicOrders from './ClinicOrders';
+import ClinicAppointments from './ClinicAppointments';
+import MyBookings from './MyBookings';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -78,6 +85,9 @@ export function OwnerHome({ user, profile, page, go }) {
   if (page === 'pets') return <Pets user={user} />;
   if (page === 'profile') return <Profile user={user} onSaved={setComplete} />;
   if (page === 'vets') return <FindVet user={user} />;
+  if (page === 'boarding') return <Boarding user={user} />;
+  if (page === 'shop') return <Shop user={user} />;
+  if (page === 'bookings') return <MyBookings user={user} goVets={() => go('vets')} />;
   if (OWNER_PAGES[page]) return <ComingSoonPage {...OWNER_PAGES[page]} />;
 
   return (
@@ -117,6 +127,15 @@ export function VetHome({ user, profile }) {
         <button type="button" className={tab === 'alerts' ? 'active' : ''} onClick={() => setTab('alerts')}>
           Emergency alerts
         </button>
+        <button type="button" className={tab === 'appointments' ? 'active' : ''} onClick={() => setTab('appointments')}>
+          Appointments
+        </button>
+        <button type="button" className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>
+          Orders
+        </button>
+        <button type="button" className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>
+          My products
+        </button>
         <button type="button" className={tab === 'clinic' ? 'active' : ''} onClick={() => setTab('clinic')}>
           My clinic
         </button>
@@ -125,6 +144,9 @@ export function VetHome({ user, profile }) {
         </button>
       </div>
       {tab === 'alerts' && <EmergencyInbox />}
+      {tab === 'appointments' && <ClinicAppointments />}
+      {tab === 'orders' && <ClinicOrders />}
+      {tab === 'products' && <MyProducts user={user} />}
       {tab === 'clinic' && <Clinic user={user} />}
       {tab === 'soon' && (
         <ComingSoon
@@ -136,13 +158,27 @@ export function VetHome({ user, profile }) {
   );
 }
 
-export function ShelterHome({ profile }) {
+export function ShelterHome({ user, profile }) {
+  const [tab, setTab] = useState('shelter');
   return (
-    <ComingSoon
-      title={profile.business_name || 'Your shelter'}
-      subtitle="Shelter home"
-      items={['Boarding requests', 'Spaces and daily price', 'Pets staying now']}
-    />
+    <>
+      <h2>{profile.business_name || 'Your shelter'}</h2>
+      <div className="tabs">
+        <button type="button" className={tab === 'shelter' ? 'active' : ''} onClick={() => setTab('shelter')}>
+          My shelter
+        </button>
+        <button type="button" className={tab === 'soon' ? 'active' : ''} onClick={() => setTab('soon')}>
+          Coming soon
+        </button>
+      </div>
+      {tab === 'shelter' && <Shelter user={user} />}
+      {tab === 'soon' && (
+        <ComingSoon
+          title="Planned features"
+          items={['Boarding requests', 'Pets staying now', 'Stray animals handed over by clinics']}
+        />
+      )}
+    </>
   );
 }
 
