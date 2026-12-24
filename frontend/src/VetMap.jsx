@@ -48,13 +48,15 @@ function popupFor(clinic) {
 // clinics: [{ id, name, city, lat, lng, accepts_emergency }]
 // me: { lat, lng } or null. radiusKm draws a circle around me. onPick(lat, lng) lets the
 // person tap the map to set their own location.
-export default function VetMap({ clinics, me, radiusKm, onPick }) {
+export default function VetMap({ clinics, me, radiusKm, onPick, onSelect, selectedId, kind = 'clinic' }) {
   const el = useRef(null);
   const map = useRef(null);
   const layer = useRef(null);
   const pickRef = useRef(onPick);
+  const selectRef = useRef(onSelect);
   useEffect(() => {
     pickRef.current = onPick;
+    selectRef.current = onSelect;
   });
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -94,14 +96,18 @@ export default function VetMap({ clinics, me, radiusKm, onPick }) {
     const points = [];
 
     clinics.forEach((c) => {
+      const classes = ['pin'];
+      if (kind === 'shelter') classes.push('shelter');
+      else if (c.accepts_emergency) classes.push('emerg');
+      if (selectedId != null && c.id === selectedId) classes.push('selected');
       const icon = L.divIcon({
-        className: 'pin' + (c.accepts_emergency ? ' emerg' : ''),
+        className: classes.join(' '),
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });
-      L.marker([c.lat, c.lng], { icon, title: c.name })
-        .bindPopup(popupFor(c))
-        .addTo(layer.current);
+      const marker = L.marker([c.lat, c.lng], { icon, title: c.name }).addTo(layer.current);
+      if (selectRef.current) marker.on('click', () => selectRef.current(c));
+      else marker.bindPopup(popupFor(c));
       points.push([c.lat, c.lng]);
     });
 
@@ -129,10 +135,10 @@ export default function VetMap({ clinics, me, radiusKm, onPick }) {
     if (bounds) map.current.fitBounds(bounds, { padding: [20, 20] });
     else if (points.length === 1) map.current.setView(points[0], 14);
     else if (points.length > 1) map.current.fitBounds(points, { padding: [40, 40], maxZoom: 15 });
-  }, [ready, clinics, me, radiusKm]);
+  }, [ready, clinics, me, radiusKm, selectedId, kind]);
 
   if (failed) {
     return <div className="empty"><p>The map could not load. Check your internet connection.</p></div>;
   }
-  return <div ref={el} className={'vet-map' + (onPick ? ' pickable' : '')} role="region" aria-label="Map of vet clinics" />;
+  return <div ref={el} className={'vet-map' + (onPick ? ' pickable' : '')} role="region" aria-label={kind === 'shelter' ? 'Map of shelters' : 'Map of vet clinics'} />;
 }
