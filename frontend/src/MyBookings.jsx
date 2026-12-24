@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import BookVet from './BookVet';
-import { REASONS, SLOTS, APPT_DECLINE, apptStatus, formatDay, formatDateTime } from './bookingText';
+import { REASONS, SLOTS, APPT_DECLINE, BOARD_DECLINE, apptStatus, boardStatus, formatDay, formatDateTime } from './bookingText';
+import { money } from './shopText';
 
 export default function MyBookings({ user, goVets }) {
   const [items, setItems] = useState(null);
+  const [stays, setStays] = useState([]);
+  const [confirmStay, setConfirmStay] = useState(null);
   const [message, setMessage] = useState('');
   const [confirmId, setConfirmId] = useState(null);
   const [fav, setFav] = useState(undefined); // undefined = loading, null = none chosen
@@ -19,6 +22,12 @@ export default function MyBookings({ user, goVets }) {
       .limit(50);
     if (error) setMessage(error.message);
     else setItems(data);
+    const boarding = await supabase
+      .from('boarding_requests')
+      .select('id, shelter_name, pet_name, start_date, end_date, days, total, note, status, decline_reason')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (!boarding.error) setStays(boarding.data);
   }, []);
 
   useEffect(() => {
@@ -45,6 +54,14 @@ export default function MyBookings({ user, goVets }) {
     const { error } = await supabase.rpc('set_favorite_clinic', { p_clinic_id: null });
     if (error) setMessage(error.message);
     else setFav(null);
+  }
+
+  async function cancelStay(id) {
+    setMessage('');
+    const { error } = await supabase.rpc('cancel_boarding', { p_id: id });
+    if (error) setMessage(error.message);
+    setConfirmStay(null);
+    load();
   }
 
   async function cancel(id) {
@@ -138,6 +155,40 @@ export default function MyBookings({ user, goVets }) {
           )}
         </article>
       ))}
+      <h3>Boarding stays</h3>
+      {stays.length === 0 && (
+        <div className="empty"><p>No boarding requests yet. Open Boarding to find a shelter.</p></div>
+      )}
+      {stays.map((b) => (
+        <article className="order-card" key={'stay' + b.id}>
+          <div className="order-head">
+            <div>
+              <strong>{b.shelter_name}</strong>
+              <p className="muted">Boarding for {b.pet_name}</p>
+            </div>
+            <span className={'order-status ' + (b.status === 'requested' ? 'placed' : b.status === 'declined' ? 'cancelled' : b.status)}>
+              {boardStatus(b, false)}
+            </span>
+          </div>
+          <p>
+            <strong>{formatDay(b.start_date)} to {formatDay(b.end_date)}</strong> · {b.days} {b.days === 1 ? 'day' : 'days'}
+            {b.total != null ? ' · ' + money(b.total) : ''}
+          </p>
+          {b.note && <p className="muted">Your note: {b.note}</p>}
+          {b.status === 'declined' && b.decline_reason && <p className="error">{BOARD_DECLINE[b.decline_reason]}</p>}
+          {(b.status === 'requested' || b.status === 'accepted') && (
+            confirmStay === b.id ? (
+              <div className="form-row">
+                <button type="button" className="danger small" onClick={() => cancelStay(b.id)}>Yes, cancel it</button>
+                <button type="button" className="secondary small" onClick={() => setConfirmStay(null)}>Keep it</button>
+              </div>
+            ) : (
+              <button type="button" className="secondary small" onClick={() => setConfirmStay(b.id)}>Cancel request</button>
+            )
+          )}
+        </article>
+      ))}
+
       {booking && (
         <BookVet clinic={booking} user={user} onClose={() => setBooking(null)}
           onBooked={(name) => { setBooking(null); setBooked(name); load(); }} />

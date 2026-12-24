@@ -13,6 +13,7 @@ import MyProducts from './MyProducts';
 import ClinicOrders from './ClinicOrders';
 import ClinicAppointments from './ClinicAppointments';
 import MyBookings from './MyBookings';
+import ShelterBoarding from './ShelterBoarding';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -159,11 +160,14 @@ export function VetHome({ user, profile }) {
 }
 
 export function ShelterHome({ user, profile }) {
-  const [tab, setTab] = useState('shelter');
+  const [tab, setTab] = useState('boarding');
   return (
     <>
       <h2>{profile.business_name || 'Your shelter'}</h2>
       <div className="tabs">
+        <button type="button" className={tab === 'boarding' ? 'active' : ''} onClick={() => setTab('boarding')}>
+          Boarding requests
+        </button>
         <button type="button" className={tab === 'shelter' ? 'active' : ''} onClick={() => setTab('shelter')}>
           My shelter
         </button>
@@ -171,11 +175,12 @@ export function ShelterHome({ user, profile }) {
           Coming soon
         </button>
       </div>
+      {tab === 'boarding' && <ShelterBoarding />}
       {tab === 'shelter' && <Shelter user={user} />}
       {tab === 'soon' && (
         <ComingSoon
           title="Planned features"
-          items={['Boarding requests', 'Pets staying now', 'Stray animals handed over by clinics']}
+          items={['Stray animals handed over by clinics', 'Reviews from owners']}
         />
       )}
     </>

@@ -46,3 +46,38 @@ export function todayIso() {
   const pad = (n) => String(n).padStart(2, '0');
   return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
 }
+
+export const BOARD_DECLINE = {
+  full: 'We are full on those dates',
+  closed: 'We are closed on those dates',
+  cannot_take: 'We cannot take this animal',
+  other: 'Other reason',
+};
+
+export function boardStatus(b, forShelter) {
+  switch (b.status) {
+    case 'requested': return forShelter ? 'New request' : 'Waiting for the shelter';
+    case 'accepted': return 'Accepted';
+    case 'completed': return 'Completed';
+    case 'declined': return 'Declined by the shelter';
+    default: return 'Cancelled';
+  }
+}
+
+// Dates are YYYY-MM-DD strings handled as local dates so a day never shifts.
+function parseIso(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDaysIso(iso, days) {
+  const d = parseIso(iso);
+  d.setDate(d.getDate() + days);
+  const pad = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+export function nightsBetween(startIso, endIso) {
+  const ms = parseIso(endIso) - parseIso(startIso);
+  return Math.max(Math.round(ms / 86400000), 1);
+}

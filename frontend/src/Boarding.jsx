@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import VetMap from './VetMap';
+import BoardShelter from './BoardShelter';
 import { distanceKm, formatKm } from './geo';
 import { ANIMAL_LABELS, price } from './shelterText';
 
@@ -33,7 +34,7 @@ function Gallery({ photos, name }) {
   );
 }
 
-function ShelterDetail({ shelter, onClose }) {
+function ShelterDetail({ shelter, signedIn, onRequest, onClose }) {
   const place = [shelter.address_line, shelter.city, shelter.district].filter(Boolean).join(', ');
   const animals = (shelter.animals || []).map((a) => ANIMAL_LABELS[a] || a);
   return (
@@ -76,9 +77,11 @@ function ShelterDetail({ shelter, onClose }) {
             Get directions
           </a>
         )}
-        <button type="button" className="small" disabled title="Boarding requests are coming soon">
-          Request boarding
-        </button>
+        {signedIn ? (
+          <button type="button" className="small" onClick={onRequest}>Request boarding</button>
+        ) : (
+          <span className="muted">Sign in to request boarding</span>
+        )}
       </div>
     </article>
   );
@@ -95,6 +98,8 @@ export default function Boarding({ user }) {
   const [locError, setLocError] = useState('');
   const [home, setHome] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [requesting, setRequesting] = useState(null);
+  const [requested, setRequested] = useState('');
 
   useEffect(() => {
     supabase
@@ -249,7 +254,16 @@ export default function Boarding({ user }) {
         </>
       )}
 
-      {selected && <ShelterDetail shelter={selected} onClose={() => setSelectedId(null)} />}
+      {requested && <p className="ok">Request sent to {requested}. You can follow it in My bookings.</p>}
+      {selected && (
+        <ShelterDetail shelter={selected} signedIn={Boolean(user)}
+          onRequest={() => { setRequested(''); setRequesting(selected); }}
+          onClose={() => setSelectedId(null)} />
+      )}
+      {requesting && user && (
+        <BoardShelter shelter={requesting} user={user} onClose={() => setRequesting(null)}
+          onBooked={(name) => { setRequesting(null); setRequested(name); }} />
+      )}
 
       {!loading && !error && mode === 'near' && me && shown.length === 0 && (
         <div className="empty">
