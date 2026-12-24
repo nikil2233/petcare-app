@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase';
 
 const TEXT_FIELDS = [
   'full_name', 'phone', 'phone_2', 'address_line', 'city', 'district',
-  'regular_vet', 'emergency_contact_name', 'emergency_contact_phone',
+  'emergency_contact_name', 'emergency_contact_phone',
 ];
 const ALL_FIELDS = [...TEXT_FIELDS, 'home_lat', 'home_lng', 'emergency_consent'];
 
@@ -143,11 +143,6 @@ export default function Profile({ user, onSaved }) {
         )}
 
         <h3>Emergency</h3>
-        <input
-          placeholder="Regular vet (optional)"
-          value={form.regular_vet}
-          onChange={change('regular_vet')}
-        />
         <input
           placeholder="Emergency contact name (optional)"
           value={form.emergency_contact_name}
