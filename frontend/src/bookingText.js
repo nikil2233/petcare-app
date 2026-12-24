@@ -81,3 +81,20 @@ export function nightsBetween(startIso, endIso) {
   const ms = parseIso(endIso) - parseIso(startIso);
   return Math.max(Math.round(ms / 86400000), 1);
 }
+
+export const HANDOFF_DECLINE = {
+  full: 'We are full',
+  cannot_take: 'We cannot take this animal',
+  too_far: 'Too far for us',
+  other: 'Other reason',
+};
+
+export function handoffStatus(h, forShelter) {
+  switch (h.status) {
+    case 'requested': return forShelter ? 'New request' : 'Waiting for the shelter';
+    case 'accepted': return forShelter ? 'Accepted, animal on the way' : 'Shelter accepted';
+    case 'completed': return 'Animal arrived';
+    case 'declined': return 'Declined';
+    default: return 'Cancelled';
+  }
+}

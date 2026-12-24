@@ -834,3 +834,6 @@
 .hours-times input { width: auto; }
 .open-now { color: #1d7a4d; font-weight: 600; margin: 2px 0; }
 .closed-now { color: #a05a00; font-weight: 600; margin: 2px 0; }
+
+.handoff-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.handoff-form { display: flex; flex-direction: column; gap: 8px; max-width: 460px; }

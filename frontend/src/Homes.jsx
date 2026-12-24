@@ -16,6 +16,7 @@ import MyBookings from './MyBookings';
 import ShelterBoarding from './ShelterBoarding';
 import Notifications from './Notifications';
 import Messages from './Messages';
+import { ShelterHandovers } from './Handoff';
 
 function ComingSoon({ title, subtitle, items }) {
   return (
@@ -177,6 +178,9 @@ export function ShelterHome({ user, profile, page, go, onRead }) {
         <button type="button" className={tab === 'boarding' ? 'active' : ''} onClick={() => setTab('boarding')}>
           Boarding requests
         </button>
+        <button type="button" className={tab === 'handovers' ? 'active' : ''} onClick={() => setTab('handovers')}>
+          Stray handovers
+        </button>
         <button type="button" className={tab === 'shelter' ? 'active' : ''} onClick={() => setTab('shelter')}>
           My shelter
         </button>
@@ -188,12 +192,13 @@ export function ShelterHome({ user, profile, page, go, onRead }) {
         </button>
       </div>
       {tab === 'boarding' && <ShelterBoarding />}
+      {tab === 'handovers' && <ShelterHandovers />}
       {tab === 'shelter' && <Shelter user={user} />}
       {tab === 'messages' && <Messages user={user} onRead={onRead} />}
       {tab === 'soon' && (
         <ComingSoon
           title="Planned features"
-          items={['Stray animals handed over by clinics', 'Reviews from owners']}
+          items={['Reviews from owners']}
         />
       )}
     </>

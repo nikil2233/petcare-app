@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './lib/supabase';
+import { HandoffBox } from './Handoff';
 
 const WAIT_MS = 5 * 60 * 1000;
 
@@ -176,6 +177,7 @@ export default function EmergencyInbox() {
               <a href={'https://www.google.com/maps/search/?api=1&query=' + r.lat + ',' + r.lng}
                 target="_blank" rel="noopener noreferrer">Where the animal is</a>
             </p>
+            {status === 'accepted' && r.kind === 'stray' && <HandoffBox alert={r} />}
             {isOpen && decliningId !== r.id && (
               <div className="emerg-actions">
                 <button type="button" onClick={() => respond(r.id, true)} disabled={busyId === r.id}>
