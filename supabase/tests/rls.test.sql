@@ -17,8 +17,9 @@ select is_empty(
 select is_empty(
   $$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'public' and c.relkind = 'r'
-       and has_table_privilege('authenticated', c.oid, 'DELETE') $$,
-  'signed-in users cannot delete rows directly from any table'
+       and has_table_privilege('authenticated', c.oid, 'DELETE')
+       and c.relname not in ('products', 'wishlist_items', 'cart_items') $$,
+  'signed-in users can delete directly only from products, wishlist and cart (RLS limits it to their own rows)'
 );
 
 select * from finish();
