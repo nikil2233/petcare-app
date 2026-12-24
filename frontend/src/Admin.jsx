@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import AdminStats from './AdminStats';
+import AdminBusinesses from './AdminBusinesses';
 
-export default function Admin() {
+function Approvals() {
   const [pending, setPending] = useState([]);
   const [error, setError] = useState('');
 
@@ -53,5 +55,22 @@ export default function Admin() {
         </div>
       ))}
     </section>
+  );
+}
+
+export default function Admin() {
+  const [tab, setTab] = useState('stats');
+  return (
+    <>
+      <h2>Admin</h2>
+      <div className="tabs">
+        <button type="button" className={tab === 'stats' ? 'active' : ''} onClick={() => setTab('stats')}>Overview</button>
+        <button type="button" className={tab === 'approvals' ? 'active' : ''} onClick={() => setTab('approvals')}>Pending approvals</button>
+        <button type="button" className={tab === 'businesses' ? 'active' : ''} onClick={() => setTab('businesses')}>Vets and shelters</button>
+      </div>
+      {tab === 'stats' && <AdminStats />}
+      {tab === 'approvals' && <Approvals />}
+      {tab === 'businesses' && <AdminBusinesses />}
+    </>
   );
 }

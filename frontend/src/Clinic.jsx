@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { DAYS } from './hours';
 import { supabase } from './lib/supabase';
 import VetMap from './VetMap';
 
 const TEXT_FIELDS = ['name', 'description', 'address_line', 'city', 'district', 'phone'];
-const ALL_FIELDS = [...TEXT_FIELDS, 'lat', 'lng', 'accepts_emergency', 'treats_strays'];
+const ALL_FIELDS = [...TEXT_FIELDS, 'lat', 'lng', 'accepts_emergency', 'treats_strays', 'opening_hours'];
 
 export default function Clinic({ user }) {
   const [form, setForm] = useState(null);
@@ -29,6 +30,7 @@ export default function Clinic({ user }) {
           lng: data.lng,
           accepts_emergency: data.accepts_emergency,
           treats_strays: data.treats_strays,
+          opening_hours: data.opening_hours || {},
         });
       });
   }, [user.id]);
@@ -88,6 +90,7 @@ export default function Clinic({ user }) {
     update.lng = form.lng;
     update.accepts_emergency = form.accepts_emergency;
     update.treats_strays = form.treats_strays;
+    update.opening_hours = Object.keys(form.opening_hours).length ? form.opening_hours : null;
 
     const { error } = await supabase.from('clinics').update(update).eq('owner_id', user.id);
     if (error) setMessage(error.message);
@@ -157,6 +160,38 @@ export default function Clinic({ user }) {
         />
         <span>We treat stray animals that people bring in.</span>
       </label>
+
+      <h3>Opening hours</h3>
+      <p className="muted">Sri Lanka time. Owners see "Open now" or "Closed" in Find a vet.</p>
+      <div className="hours-grid">
+        {DAYS.map((d) => {
+          const h = form.opening_hours[d.id];
+          const setDay = (value) => {
+            setSaved(false);
+            const next = { ...form.opening_hours };
+            if (value) next[d.id] = value;
+            else delete next[d.id];
+            setForm({ ...form, opening_hours: next });
+          };
+          return (
+            <div className="hours-row" key={d.id}>
+              <label className="check">
+                <input type="checkbox" checked={Boolean(h)} onChange={(e) => setDay(e.target.checked ? ['09:00', '17:00'] : null)} />
+                <span>{d.label}</span>
+              </label>
+              {h ? (
+                <span className="hours-times">
+                  <input type="time" value={h[0]} aria-label={d.label + ' opens'} onChange={(e) => setDay([e.target.value, h[1]])} />
+                  <span>to</span>
+                  <input type="time" value={h[1]} aria-label={d.label + ' closes'} onChange={(e) => setDay([h[0], e.target.value])} />
+                </span>
+              ) : (
+                <span className="muted">Closed</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
       <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save clinic'}</button>
       {saved && <p className="ok">Saved.</p>}

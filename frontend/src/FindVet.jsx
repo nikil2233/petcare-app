@@ -1,3 +1,4 @@
+import { openStatus } from './hours';
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import VetMap from './VetMap';
@@ -36,7 +37,7 @@ export default function FindVet({ user }) {
   useEffect(() => {
     supabase
       .from('public_vets')
-      .select('id, name, description, address_line, city, district, phone, lat, lng, accepts_emergency')
+      .select('id, name, description, address_line, city, district, phone, lat, lng, accepts_emergency, opening_hours')
       .order('name')
       .then(({ data, error: err }) => {
         if (err) setError(err.message);
@@ -231,6 +232,10 @@ export default function FindVet({ user }) {
                 {v.accepts_emergency && <span className="badge-sos">Emergency</span>}
               </div>
               {v.km != null && <p className="vet-distance">{formatKm(v.km)} away</p>}
+              {(() => {
+                const st = openStatus(v.opening_hours);
+                return st && <p className={st.open ? 'open-now' : 'closed-now'}>{st.text}</p>;
+              })()}
               {place && <p className="muted">{place}</p>}
               {v.description && <p>{v.description}</p>}
               <div className="vet-actions">

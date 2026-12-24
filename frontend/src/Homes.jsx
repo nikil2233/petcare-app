@@ -200,23 +200,27 @@ export function ShelterHome({ user, profile, page, go, onRead }) {
   );
 }
 
-export function SellerHome({ profile }) {
+export function SellerHome() {
   return (
-    <ComingSoon
-      title={profile.business_name || 'Your shop'}
-      subtitle="Seller home"
-      items={['My products', 'Incoming orders']}
-    />
+    <section>
+      <h2>Seller accounts have moved</h2>
+      <p className="muted">
+        Pet food and medicine are now sold by vet clinics. To sell products, create a vet account and add your
+        products under My products.
+      </p>
+    </section>
   );
 }
 
 export function StaffHome() {
   return (
-    <ComingSoon
-      title="Staff home"
-      subtitle="Clinic or shelter staff"
-      items={['Emergency alerts', "Today's bookings"]}
-    />
+    <section>
+      <h2>Staff accounts</h2>
+      <p className="muted">
+        Staff accounts are created by an admin and linked to a clinic or shelter. Until yours is linked, there is
+        nothing to show here.
+      </p>
+    </section>
   );
 }
 

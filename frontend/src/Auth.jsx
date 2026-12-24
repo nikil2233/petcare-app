@@ -6,7 +6,6 @@ const ROLES = [
   { id: 'owner', title: 'Pet owner', text: 'Book vets, board your pet and shop.', icon: 'paw' },
   { id: 'vet', title: 'Vet', text: 'Run your clinic and take bookings.', icon: 'vet' },
   { id: 'shelter', title: 'Shelter', text: 'Offer boarding for pets.', icon: 'shelter' },
-  { id: 'seller', title: 'Seller', text: 'Sell pet food and medicine.', icon: 'bag' },
 ];
 
 const SPECIES = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Other'];
@@ -272,7 +271,7 @@ export default function Auth() {
   const roleInfo = ROLES.find((r) => r.id === role);
   const isBusiness = role !== 'owner';
   const totalSteps = role && role !== 'owner' ? 2 : 3;
-  const businessLabel = { vet: 'Clinic name', shelter: 'Shelter name', seller: 'Shop name' }[role];
+  const businessLabel = { vet: 'Clinic name', shelter: 'Shelter name' }[role];
   const licenseLabel = { vet: 'Vet licence number', shelter: 'Registration number' }[role];
 
   // ---------- Sign up, step 1: choose a role ----------
